@@ -37,9 +37,8 @@ export default function Header() {
         <p>
           <span className="font-semibold">Acknowledgment:</span>
           <br />
-          We thank Steffen Schummer, Sophia Lieb, Annika Kleih, Björn Siepe,
-          Kilian Stenzel, Max Berg, and the management of the Psychotherapy
-          Outpatient Clinic Marburg for their support in the development of
+          We thank Björn Siepe, Kilian Stenzel, Anna Bienkowski, Lisanne
+          Engert, and Sara Franz for their support in the development of
           MyPECAN.
         </p>
         <p>
@@ -82,7 +81,22 @@ export default function Header() {
           Seewald, A., Schummer, S. E., Franz, S., Franz, M., & Rief, W. (2025).
           Networks for treatment selection in psychotherapy: providing a manual
           for process-based perceived causal networks. Cognitive Behaviour
-          Therapy, 1-13.
+          Therapy, 1-13.{" "}
+          <a
+            href="https://doi.org/10.1080/16506073.2025.2568000"
+            className="underline"
+            style={{ color: "#3b8bbe" }}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            https://doi.org/10.1080/16506073.2025.2568000
+          </a>
+        </p>
+        <p className="ml-4 mt-1">
+          Franz, S., Seewald, A., & Franz, M. (2026).
+          Psychotherapie-Specials in der Psychiatrie: Effektive Interventionen
+          für die individuelle Therapie—Ein modularer Ansatz.
+          Schattauer-Verlag.
         </p>
       </div>
     ) : (
@@ -110,11 +124,11 @@ export default function Header() {
           gefördert wird (Förderkennzeichen: LOEWE1/16/519/03/09.001(0009)/98).
         </p>
         <p>
-          <span className="font-semibold">Acknowledgment:</span>
+          <span className="font-semibold">Danksagung:</span>
           <br />
-          Wir danken Steffen Schummer, Sophia Lieb, Annika Kleih, Björn Siepe,
-          Kilian Stenzel, Max Berg und der Leitung der Psychotherapie Ambulanz
-          Marburg für ihre Unterstützung bei der Entwicklung von MyPECAN.
+          Wir danken Björn Siepe, Kilian Stenzel, Anna Bienkowski, Lisanne
+          Engert und Sara Franz für ihre Unterstützung bei der Entwicklung von
+          MyPECAN.
         </p>
         <p>
           <span className="font-semibold">
@@ -152,9 +166,24 @@ export default function Header() {
           </span>
         </p>
         <p className="ml-4 mt-1">
-          Franz, S., Seewald, A., & Franz, M. (in preparation).
+          Seewald, A., Schummer, S. E., Franz, S., Franz, M., & Rief, W. (2025).
+          Networks for treatment selection in psychotherapy: providing a manual
+          for process-based perceived causal networks. Cognitive Behaviour
+          Therapy, 1-13.{" "}
+          <a
+            href="https://doi.org/10.1080/16506073.2025.2568000"
+            className="underline"
+            style={{ color: "#3b8bbe" }}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            https://doi.org/10.1080/16506073.2025.2568000
+          </a>
+        </p>
+        <p className="ml-4 mt-1">
+          Franz, S., Seewald, A., & Franz, M. (2026).
           Psychotherapie-Specials in der Psychiatrie: Effektive Interventionen
-          für die individuelle Therapie—Ein modularerer Ansatz.
+          für die individuelle Therapie—Ein modularer Ansatz.
           Schattauer-Verlag.
         </p>
       </div>
