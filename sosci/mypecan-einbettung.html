@@ -23,6 +23,9 @@
   4. Testlauf starten, MyPECAN durchklicken, "Weiter" drücken und im Datensatz prüfen,
      ob MP01_01 … MP01_06 gefüllt sind.
 
+  Hinweis: "Weiter" (und "Zurück") sind auf dieser Seite ausgeblendet, bis in MyPECAN
+  die Ergebnisseite erreicht wurde. Ändern: STEP_TO_UNLOCK im Skript unten.
+
   Falls MyPECAN später unter einer anderen Adresse läuft (z. B. https://mypecan.de),
   unten die iframe-Adresse (src) und MYPECAN_ORIGIN anpassen.
 
@@ -50,6 +53,12 @@
     scores: "MP01_06"
   };
 
+  // Schritt in MyPECAN, ab dem "Weiter" erscheint (8 = Ergebnisseite erreicht)
+  var STEP_TO_UNLOCK = 8;
+
+  // "Weiter" (und "Zurück") ausblenden, bis das Netzwerk durchgeklickt wurde
+  SoSciTools.submitButtonsHide();
+
   window.addEventListener("message", function (event) {
     if (event.origin !== MYPECAN_ORIGIN) return;
     var msg = event.data;
@@ -60,6 +69,10 @@
       if (input && msg.payload[key] !== undefined) {
         input.value = msg.payload[key];
       }
+    }
+
+    if (Number(msg.payload.lastStep) >= STEP_TO_UNLOCK) {
+      SoSciTools.submitButtonsDisplay();
     }
   });
 })();
