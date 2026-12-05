@@ -1,0 +1,66 @@
+<!--
+  MyPECAN in SoSci Survey einbetten – Code zum Kopieren
+  =====================================================
+
+  Einrichtung in SoSci Survey:
+
+  1. Fragenkatalog → neue Rubrik (z. B. "MP") → neue Frage vom Typ "Interne Variablen",
+     Kennung MP01. Sechs Variablen anlegen, in dieser Reihenfolge (Beschreibung frei wählbar):
+       MP01_01  json      – vollständiger Stand als JSON (in MyPECAN wieder importierbar)
+       MP01_02  lastStep  – höchster erreichter Schritt (8 = Ergebnisseite gesehen)
+       MP01_03  therapy1  – zuerst zu verändernde Reaktion
+       MP01_04  therapy2  – danach zu verändernde Reaktion (leer, wenn es keine gibt)
+       MP01_05  therapy3  – zuletzt zu verändernde Reaktion (leer, wenn es keine gibt)
+       MP01_06  scores    – Häufigkeit, Zentralität, Rangwerte, Gesamtbewertung als JSON
+
+  2. Fragenkatalog → in derselben Rubrik einen Text vom Typ "HTML-Code" anlegen
+     und ALLES ab der Zeile "Ab hier kopieren" hineinkopieren.
+
+  3. Fragebogen zusammenstellen → auf der gewünschten Seite in dieser Reihenfolge einfügen:
+       a) Frage MP01 (Interne Variablen)  – muss ÜBER dem HTML-Code stehen
+       b) den HTML-Code-Text aus Schritt 2
+
+  4. Testlauf starten, MyPECAN durchklicken, "Weiter" drücken und im Datensatz prüfen,
+     ob MP01_01 … MP01_06 gefüllt sind.
+
+  Falls MyPECAN später unter einer anderen Adresse läuft (z. B. https://mypecan.de),
+  unten die iframe-Adresse (src) und MYPECAN_ORIGIN anpassen.
+
+  ===================== Ab hier kopieren =====================
+-->
+<iframe
+  id="mypecan-frame"
+  src="https://seewalda.github.io/Digital-DYNAMIC-Tool/"
+  title="MyPECAN"
+  style="width: 100%; height: 900px; border: 1px solid #ccc;"
+></iframe>
+
+<script type="text/javascript">
+(function () {
+  // Nur Nachrichten von dieser Adresse werden angenommen
+  var MYPECAN_ORIGIN = "https://seewalda.github.io";
+
+  // Reihenfolge der Felder = Reihenfolge der internen Variablen MP01_01 … MP01_06
+  var FIELDS = {
+    json: "MP01_01",
+    lastStep: "MP01_02",
+    therapy1: "MP01_03",
+    therapy2: "MP01_04",
+    therapy3: "MP01_05",
+    scores: "MP01_06"
+  };
+
+  window.addEventListener("message", function (event) {
+    if (event.origin !== MYPECAN_ORIGIN) return;
+    var msg = event.data;
+    if (!msg || msg.source !== "mypecan" || !msg.payload) return;
+
+    for (var key in FIELDS) {
+      var input = document.getElementById(FIELDS[key]);
+      if (input && msg.payload[key] !== undefined) {
+        input.value = msg.payload[key];
+      }
+    }
+  });
+})();
+</script>

@@ -1,8 +1,9 @@
 'use client';
 
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { createExportData } from '../../utils/dataValidation';
+import { buildSoSciPayload, isEmbedded, sendToSoSci } from '../../utils/sosciBridge';
 
 const FormContext = createContext(null);
 
@@ -33,6 +34,19 @@ export function FormProvider({ children }) {
     });
     const [connections, setConnections] = useState([]);
     const [result, setResult] = useState(null);
+
+    // SoSci-Übertragung: höchster erreichter Schritt (wird bei Neustart zurückgesetzt)
+    const maxStepReached = useRef(-1);
+    maxStepReached.current = Math.max(maxStepReached.current, currentStep);
+
+    // Wenn eingebettet (iframe), aktuellen Stand nach jeder Änderung an SoSci senden
+    useEffect(() => {
+        if (!isEmbedded()) return;
+        const timer = setTimeout(() => {
+            sendToSoSci(buildSoSciPayload(formData, connections, currentStep, maxStepReached.current));
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [formData, connections, currentStep]);
 
     const setResultScreen = (value) => {
         setResult(value);
@@ -227,6 +241,7 @@ export function FormProvider({ children }) {
     };
 
     const resetForm = () => {
+        maxStepReached.current = 0;
         setCurrentStep(0); // Reset to Step 0
         setFormData({
             situation: '',

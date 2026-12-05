@@ -20,7 +20,7 @@ export default function StepIntro() {
 
             <div className="bg-white p-8 rounded-xl border border-gray-200 mb-8">
                 <Image
-                    src={`/${t('stepIntro.image', 'network-example.png')}`}
+                    src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/${t('stepIntro.image', 'network-example.png')}`}
                     alt="Network Example"
                     width={400}
                     height={300}

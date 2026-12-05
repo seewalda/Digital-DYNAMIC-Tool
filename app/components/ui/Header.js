@@ -195,7 +195,7 @@ export default function Header() {
         <div className="flex items-center space-x-3">
           <div className="w-20 h-20 flex items-center justify-center">
             <Image
-              src="/dynamic-logo.png"
+              src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/dynamic-logo.png`}
               alt="Dynamic Logo"
               width={80}
               height={80}

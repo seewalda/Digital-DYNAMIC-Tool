@@ -1,5 +1,12 @@
+// Unterpfad, unter dem die Seite läuft (z. B. "/Digital-DYNAMIC-Tool" auf GitHub Pages).
+// Leer = Seite läuft im Root (lokal, Live Server, eigene Domain).
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  basePath,
+  assetPrefix: basePath || undefined,
+
   // Statischen Export aktivieren
   output: 'export',
   
