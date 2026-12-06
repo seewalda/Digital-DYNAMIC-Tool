@@ -5,6 +5,104 @@
 
 // Calculate network analysis data for each element
 export function calculateNetworkAnalysis(formData, connections) {
+  const allNodes = buildNetworkNodes(formData);
+
+  // First pass: calculate raw metrics for all nodes
+  const rawData = allNodes
+    .map((node) => {
+      // Calculate frequency (use the intensity value)
+      const frequency = node.intensity || 1;
+
+      // Calculate centrality (out-strength centrality: sum of weighted outgoing connections only)
+      const outgoingConnections = connections.filter(
+        (conn) => conn.source === node.id
+      );
+      const centrality = outgoingConnections.reduce(
+        (sum, conn) => sum + (conn.data?.intensity || 1),
+        0
+      );
+
+      // Calculate number of connections (both incoming and outgoing for connection count metric)
+      const incomingConnections = connections.filter(
+        (conn) => conn.target === node.id
+      );
+      const connectionCount =
+        incomingConnections.length + outgoingConnections.length;
+
+      return {
+        node,
+        frequency,
+        centrality,
+        connectionCount,
+      };
+    })
+    .filter((item) => item.node.category === "behavioral"); // Only show behavioral reactions in the bar chart
+
+  // Standardize and rank frequency (Rangwert Häufigkeit)
+  const frequencies = rawData.map((item) => item.frequency);
+  const sortedFrequencies = [...frequencies].sort((a, b) => a - b); // Reverse ranking logic
+  // Assign unique ranks and average for ties
+  let freqRanks = frequencies.map((f) => sortedFrequencies.indexOf(f) + 1);
+  // Find ties and average their ranks
+  const freqRankMap = {};
+  sortedFrequencies.forEach((val, idx) => {
+    if (!freqRankMap[val]) freqRankMap[val] = [];
+    freqRankMap[val].push(idx + 1);
+  });
+  freqRanks = frequencies.map((f) => {
+    const ranks = freqRankMap[f];
+    if (ranks.length > 1) {
+      // Average the ranks for ties
+      return parseFloat(
+        (ranks.reduce((a, b) => a + b, 0) / ranks.length).toFixed(2)
+      );
+    }
+    return ranks[0];
+  });
+
+  // Standardize and rank centrality (Rangwert Zentralität)
+  const centralities = rawData.map((item) => item.centrality);
+  const sortedCentralities = [...centralities].sort((a, b) => a - b); // Reverse ranking logic
+  // Assign unique ranks and average for ties
+  let centralityRanks = centralities.map(
+    (c) => sortedCentralities.indexOf(c) + 1
+  );
+  // Find ties and average their ranks
+  const centralityRankMap = {};
+  sortedCentralities.forEach((val, idx) => {
+    if (!centralityRankMap[val]) centralityRankMap[val] = [];
+    centralityRankMap[val].push(idx + 1);
+  });
+  centralityRanks = centralities.map((c) => {
+    const ranks = centralityRankMap[c];
+    if (ranks.length > 1) {
+      // Average the ranks for ties
+      return parseFloat(
+        (ranks.reduce((a, b) => a + b, 0) / ranks.length).toFixed(2)
+      );
+    }
+    return ranks[0];
+  });
+
+  return rawData.map((item, idx) => {
+    const overallScore = (freqRanks[idx] + centralityRanks[idx]) / 2; // Calculate Gesamtbewertung
+    return {
+      name: item.node.name,
+      fullName: item.node.fullName || item.node.name,
+      frequency: item.frequency,
+      centrality: item.centrality,
+      connectionCount: item.connectionCount,
+      type: item.node.type,
+      category: item.node.category,
+      rankFrequency: freqRanks[idx],
+      rankCentrality: centralityRanks[idx],
+      overallScore: parseFloat(overallScore.toFixed(2)), // Round to 2 decimal places
+    };
+  });
+}
+
+// Knoten des Netzwerks aus der Auswahl in Schritt 6 (Gedanke, Gefühl, Körper, bis zu 3 Reaktionen)
+export function buildNetworkNodes(formData) {
   // Get selected reactions from Step 6
   const selectedReactions = formData.selectedReactionsForResults || {};
 
@@ -110,98 +208,7 @@ export function calculateNetworkAnalysis(formData, connections) {
     });
   }
 
-  // First pass: calculate raw metrics for all nodes
-  const rawData = allNodes
-    .map((node) => {
-      // Calculate frequency (use the intensity value)
-      const frequency = node.intensity || 1;
-
-      // Calculate centrality (out-strength centrality: sum of weighted outgoing connections only)
-      const outgoingConnections = connections.filter(
-        (conn) => conn.source === node.id
-      );
-      const centrality = outgoingConnections.reduce(
-        (sum, conn) => sum + (conn.data?.intensity || 1),
-        0
-      );
-
-      // Calculate number of connections (both incoming and outgoing for connection count metric)
-      const incomingConnections = connections.filter(
-        (conn) => conn.target === node.id
-      );
-      const connectionCount =
-        incomingConnections.length + outgoingConnections.length;
-
-      return {
-        node,
-        frequency,
-        centrality,
-        connectionCount,
-      };
-    })
-    .filter((item) => item.node.category === "behavioral"); // Only show behavioral reactions in the bar chart
-
-  // Standardize and rank frequency (Rangwert Häufigkeit)
-  const frequencies = rawData.map((item) => item.frequency);
-  const sortedFrequencies = [...frequencies].sort((a, b) => a - b); // Reverse ranking logic
-  // Assign unique ranks and average for ties
-  let freqRanks = frequencies.map((f) => sortedFrequencies.indexOf(f) + 1);
-  // Find ties and average their ranks
-  const freqRankMap = {};
-  sortedFrequencies.forEach((val, idx) => {
-    if (!freqRankMap[val]) freqRankMap[val] = [];
-    freqRankMap[val].push(idx + 1);
-  });
-  freqRanks = frequencies.map((f) => {
-    const ranks = freqRankMap[f];
-    if (ranks.length > 1) {
-      // Average the ranks for ties
-      return parseFloat(
-        (ranks.reduce((a, b) => a + b, 0) / ranks.length).toFixed(2)
-      );
-    }
-    return ranks[0];
-  });
-
-  // Standardize and rank centrality (Rangwert Zentralität)
-  const centralities = rawData.map((item) => item.centrality);
-  const sortedCentralities = [...centralities].sort((a, b) => a - b); // Reverse ranking logic
-  // Assign unique ranks and average for ties
-  let centralityRanks = centralities.map(
-    (c) => sortedCentralities.indexOf(c) + 1
-  );
-  // Find ties and average their ranks
-  const centralityRankMap = {};
-  sortedCentralities.forEach((val, idx) => {
-    if (!centralityRankMap[val]) centralityRankMap[val] = [];
-    centralityRankMap[val].push(idx + 1);
-  });
-  centralityRanks = centralities.map((c) => {
-    const ranks = centralityRankMap[c];
-    if (ranks.length > 1) {
-      // Average the ranks for ties
-      return parseFloat(
-        (ranks.reduce((a, b) => a + b, 0) / ranks.length).toFixed(2)
-      );
-    }
-    return ranks[0];
-  });
-
-  return rawData.map((item, idx) => {
-    const overallScore = (freqRanks[idx] + centralityRanks[idx]) / 2; // Calculate Gesamtbewertung
-    return {
-      name: item.node.name,
-      fullName: item.node.fullName || item.node.name,
-      frequency: item.frequency,
-      centrality: item.centrality,
-      connectionCount: item.connectionCount,
-      type: item.node.type,
-      category: item.node.category,
-      rankFrequency: freqRanks[idx],
-      rankCentrality: centralityRanks[idx],
-      overallScore: parseFloat(overallScore.toFixed(2)), // Round to 2 decimal places
-    };
-  });
+  return allNodes;
 }
 
 export function getTherapyOrder(networkAnalysisData) {

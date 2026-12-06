@@ -8,7 +8,7 @@
  */
 
 import { createExportData } from './dataValidation';
-import { calculateNetworkAnalysis, getTherapyOrder } from './networkAnalysis';
+import { buildNetworkNodes, calculateNetworkAnalysis, getTherapyOrder } from './networkAnalysis';
 
 // Nur diese Seite darf die Daten empfangen. Für einen anderen SoSci-Server beim Build
 // NEXT_PUBLIC_SOSCI_ORIGIN setzen (z. B. "https://umfragen.uni-beispiel.de").
@@ -16,6 +16,73 @@ const SOSCI_ORIGIN = process.env.NEXT_PUBLIC_SOSCI_ORIGIN || 'https://www.soscis
 
 // Schritt, ab dem die Ergebnisse angezeigt wurden (FinalResult)
 const RESULTS_STEP = 8;
+// Schritt, in dem die Verbindungen gezeichnet werden (ConnectionsMap)
+const CONNECTIONS_STEP = 7;
+
+// Knoten im Netzwerk → Name in den SoSci-Variablen (Nodes_<Name>_First_PECAN…)
+const NODE_NAMES = {
+    'selected-gedanken': 'Thought',
+    'selected-gefuehle': 'Feeling',
+    'selected-koerper': 'Body',
+    'selected-behavioral-0': 'Reaction1',
+    'selected-behavioral-1': 'Reaction2',
+    'selected-behavioral-2': 'Reaction3',
+};
+
+// Feld, in dem eine Reaktion in Schritt 5 eingetragen wurde → Reaktionstyp
+const REACTION_TYPES = [
+    ['behaviorReactions', 'behavioral'],
+    ['thoughtManagementReactions', 'cognitive'],
+    ['feelingManagementReactions', 'affective'],
+    ['socialBehaviorReactions', 'social'],
+];
+
+/**
+ * Einzelwerte je Knoten:
+ *   Nodes_<Name>_First_PECAN   – Text des Knotens
+ *   Nodes_<Name>_First_PECAN1  – Stärke des Erlebens / Häufigkeit der Reaktion (1–10)
+ *   Nodes_<Name>_First_PECAN2  – Anzahl abgehender Verbindungen
+ *   Nodes_<Name>_First_PECAN3  – Intensität abgehender Verbindungen (Summe = Zentralität)
+ *   Nodes_ReactionX_First_PECANType – behavioral / cognitive / affective / social
+ * Nicht vorhandene Knoten bleiben leer. Verbindungswerte bleiben leer, solange der
+ * Schritt "Verbindungen" noch nicht erreicht wurde.
+ */
+function buildNodeFields(formData, connections, maxStepReached) {
+    const fields = {};
+    Object.values(NODE_NAMES).forEach((name) => {
+        const prefix = `Nodes_${name}_First_PECAN`;
+        fields[prefix] = '';
+        fields[`${prefix}1`] = '';
+        fields[`${prefix}2`] = '';
+        fields[`${prefix}3`] = '';
+        if (name.startsWith('Reaction')) fields[`${prefix}Type`] = '';
+    });
+
+    buildNetworkNodes(formData).forEach((node) => {
+        const name = NODE_NAMES[node.id];
+        if (!name) return;
+        const prefix = `Nodes_${name}_First_PECAN`;
+
+        fields[prefix] = node.fullName;
+        fields[`${prefix}1`] = String(node.intensity);
+
+        if (maxStepReached >= CONNECTIONS_STEP) {
+            // Gleiche Berechnung wie die Zentralität auf der Ergebnisseite
+            const outgoing = connections.filter((conn) => conn.source === node.id);
+            fields[`${prefix}2`] = String(outgoing.length);
+            fields[`${prefix}3`] = String(
+                outgoing.reduce((sum, conn) => sum + (conn.data?.intensity || 1), 0)
+            );
+        }
+
+        if (node.category === 'behavioral') {
+            const match = REACTION_TYPES.find(([key]) => (formData[key] || []).includes(node.fullName));
+            fields[`${prefix}Type`] = match ? match[1] : '';
+        }
+    });
+
+    return fields;
+}
 
 export function isEmbedded() {
     try {
@@ -40,6 +107,7 @@ export function buildSoSciPayload(formData, connections, currentStep, maxStepRea
         therapy2: '',
         therapy3: '',
         scores: '',
+        ...buildNodeFields(formData, connections, maxStepReached),
     };
 
     // Auswertung erst übertragen, wenn die Ergebnisseite erreicht wurde
