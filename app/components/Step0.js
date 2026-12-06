@@ -5,10 +5,16 @@ import { useTranslation } from '../i18n/i18n-client';
 import Button from './ui/Button';
 import FileImport from './ui/FileImport';
 import { useState } from 'react';
+import { useIsEmbedded } from '../utils/sosciBridge';
+
+// In SoSci (eingebettet) "Vorheriges Netzwerk fortsetzen" ausblenden. Auf false setzen, um es wieder anzuzeigen.
+const HIDE_IMPORT_WHEN_EMBEDDED = true;
 
 export default function Step0() {
     const { nextStep, importData } = useFormContext();
     const { t } = useTranslation();
+    const embedded = useIsEmbedded();
+    const showImport = !HIDE_IMPORT_WHEN_EMBEDDED || embedded === false;
     const [importSuccess, setImportSuccess] = useState(false);
     const [importError, setImportError] = useState(null);
 
@@ -48,7 +54,8 @@ export default function Step0() {
                 </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div className={`grid grid-cols-1 ${showImport ? 'md:grid-cols-2' : ''} gap-6 mb-8`}>
+                {showImport && (
                 <div className="bg-white p-6 rounded-lg border border-gray-200">
                     <div className="text-center mb-4">
                         <div className="w-12 h-12 bg-sky-100 rounded-lg flex items-center justify-center mx-auto mb-3">
@@ -84,6 +91,7 @@ export default function Step0() {
                         </div>
                     )}
                 </div>
+                )}
 
                 <div className="bg-white p-6 rounded-lg border border-gray-200">
                     <div className="text-center mb-4">

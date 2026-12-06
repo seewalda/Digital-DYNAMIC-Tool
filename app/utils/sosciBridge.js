@@ -7,6 +7,7 @@
  * Als eigenständige Website (nicht eingebettet) wird nichts gesendet.
  */
 
+import { useEffect, useState } from 'react';
 import { createExportData } from './dataValidation';
 import { buildNetworkNodes, calculateNetworkAnalysis, getTherapyOrder } from './networkAnalysis';
 
@@ -90,6 +91,19 @@ export function isEmbedded() {
     } catch {
         return true; // Zugriff verweigert = in fremdem Frame
     }
+}
+
+/**
+ * React-Hook: Läuft MyPECAN eingebettet (z. B. in SoSci)?
+ * Liefert erst nach dem Laden im Browser true/false, vorher undefined.
+ * So bleiben ausgeblendete Optionen in SoSci auch beim ersten Anzeigen unsichtbar.
+ */
+export function useIsEmbedded() {
+    const [embedded, setEmbedded] = useState(undefined);
+    useEffect(() => {
+        setEmbedded(isEmbedded());
+    }, []);
+    return embedded;
 }
 
 /**

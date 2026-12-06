@@ -19,6 +19,12 @@ import {
   calculateNetworkAnalysis,
   getTherapyOrder,
 } from "../utils/networkAnalysis";
+import { useIsEmbedded } from "../utils/sosciBridge";
+
+// In SoSci (eingebettet) ausblenden. Auf false setzen, um die Option wieder anzuzeigen.
+const HIDE_CALCULATION_INFO_WHEN_EMBEDDED = true; // "Info zur Berechnung"
+const HIDE_EXPORT_WHEN_EMBEDDED = true; // "Exportiere als CSV/JSON" inkl. Hinweistext
+const HIDE_START_NEW_WHEN_EMBEDDED = true; // "Neues Netzwerk erstellen" (würde die an SoSci übertragenen Daten überschreiben)
 
 // Dynamic import for the connections map component to avoid SSR issues
 const ConnectionsMapClient = dynamic(() => import("./ConnectionsMapClient"), {
@@ -33,6 +39,11 @@ const ConnectionsMapClient = dynamic(() => import("./ConnectionsMapClient"), {
 export default function FinalResult() {
   const { formData, connections, prevStep, exportData } = useFormContext();
   const { t } = useTranslation();
+  const embedded = useIsEmbedded();
+  const showCalculationInfo =
+    !HIDE_CALCULATION_INFO_WHEN_EMBEDDED || embedded === false;
+  const showExport = !HIDE_EXPORT_WHEN_EMBEDDED || embedded === false;
+  const showStartNew = !HIDE_START_NEW_WHEN_EMBEDDED || embedded === false;
 
   // Calculate network analysis data for each element
   const networkAnalysisData = calculateNetworkAnalysis(formData, connections);
@@ -459,6 +470,7 @@ export default function FinalResult() {
           >
             {t("common.previous")}
           </Button>
+          {showStartNew && (
           <Button
             onClick={() => window.location.reload()}
             className="px-8 py-3 text-lg"
@@ -466,6 +478,8 @@ export default function FinalResult() {
           >
             {t("finalResult.startNew")}
           </Button>
+          )}
+          {showCalculationInfo && (
           <Overlay
             title={t(
               "finalResult.infoTitle",
@@ -672,7 +686,9 @@ export default function FinalResult() {
             className="px-8 py-3 text-lg"
             variant="secondary"
           />
+          )}
         </div>
+        {showExport && (
         <div className="flex gap-4">
           <Button
             onClick={handleExportCSV}
@@ -689,10 +705,13 @@ export default function FinalResult() {
             {t("finalResult.exportJSON", "Export as JSON")}
           </Button>
         </div>
+        )}
       </div>
+      {showExport && (
       <div className="text-sm text-gray-600 mt-4 text-right">
         {t("finalResult.exportJSONInfo")}
       </div>
+      )}
     </div>
   );
 }
